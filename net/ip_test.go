@@ -489,3 +489,14 @@ func benchmarkNetworkContains(b *testing.B, cidr string, ip string) {
 		network.Contains(nn)
 	}
 }
+
+func TestNetworkNumberEqualEmptyAndBitOverflow(t *testing.T) {
+	// Equal on two nil/empty NetworkNumbers must not panic.
+	assert.True(t, NetworkNumber(nil).Equal(nil))
+	assert.True(t, NetworkNumber{}.Equal(NetworkNumber{}))
+
+	// Bit with uint position whose MSB is set (negative when cast to int) must return ErrInvalidBitPosition, not panic.
+	nn := NewNetworkNumber(net.ParseIP("192.168.0.1"))
+	_, err := nn.Bit(math.MaxUint)
+	assert.Equal(t, ErrInvalidBitPosition, err)
+}
