@@ -96,6 +96,9 @@ func (n NetworkNumber) Equal(n1 NetworkNumber) bool {
 	if len(n) != len(n1) {
 		return false
 	}
+	if len(n) == 0 {
+		return true
+	}
 	if n[0] != n1[0] {
 		return false
 	}
@@ -134,7 +137,7 @@ func (n NetworkNumber) Previous() NetworkNumber {
 // Bit returns uint32 representing the bit value at given position, e.g.,
 // "128.0.0.0" has bit value of 1 at position 31, and 0 for positions 30 to 0.
 func (n NetworkNumber) Bit(position uint) (uint32, error) {
-	if int(position) > len(n)*BitsPerUint32-1 {
+	if position >= uint(len(n)*BitsPerUint32) {
 		return 0, ErrInvalidBitPosition
 	}
 	idx := len(n) - 1 - int(position/BitsPerUint32)
